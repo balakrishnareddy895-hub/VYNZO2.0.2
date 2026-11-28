@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -24,19 +24,37 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
 
-      - name: Extract Source & Build Debug APK
+      - name: Create Gradle Init Script to Align JVM 17
         run: |
-          if [ -f "VYNZO_FINAL_SOURCE.zip" ]; then
-            unzip -o VYNZO_FINAL_SOURCE.zip
-          fi
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/jvm-target.gradle
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.hasProperty('android')) {
+                      android {
+                          compileOptions {
+                              sourceCompatibility = JavaVersion.VERSION_17
+                              targetCompatibility = JavaVersion.VERSION_17
+                          }
+                      }
+                  }
+                  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                      kotlinOptions {
+                          jvmTarget = "17"
+                      }
+                  }
+              }
+          }
+          EOF
 
+      - name: Build Debug APK
+        run: |
           if [ -f "settings.gradle.kts" ]; then
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug
           elif [ -f "vynzo_editor/settings.gradle.kts" ]; then
-            cd vynzo_editor
-            gradle assembleDebug --stacktrace
+            cd vynzo_editor && gradle assembleDebug
           else
             echo "Error: settings.gradle.kts not found. Repository contents:"
             ls -la
