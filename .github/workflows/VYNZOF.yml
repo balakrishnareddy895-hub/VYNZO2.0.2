@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -31,13 +31,14 @@ jobs:
           if [ -f "VYNZO_FINAL_SOURCE.zip" ]; then
             unzip -o VYNZO_FINAL_SOURCE.zip
           fi
-          
+
           if [ -f "settings.gradle.kts" ]; then
-            gradle assembleDebug
+            gradle assembleDebug --stacktrace
           elif [ -f "vynzo_editor/settings.gradle.kts" ]; then
-            cd vynzo_editor && gradle assembleDebug
+            cd vynzo_editor
+            gradle assembleDebug --stacktrace
           else
-            echo "Error: settings.gradle.kts not found."
+            echo "Error: settings.gradle.kts not found. Repository contents:"
             ls -la
             exit 1
           fi
