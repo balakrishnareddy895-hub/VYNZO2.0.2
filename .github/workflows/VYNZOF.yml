@@ -26,14 +26,18 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
+      - name: Extract Source & Build Debug APK
         run: |
+          if [ -f "VYNZO_FINAL_SOURCE.zip" ]; then
+            unzip -o VYNZO_FINAL_SOURCE.zip
+          fi
+          
           if [ -f "settings.gradle.kts" ]; then
             gradle assembleDebug
           elif [ -f "vynzo_editor/settings.gradle.kts" ]; then
             cd vynzo_editor && gradle assembleDebug
           else
-            echo "Error: settings.gradle.kts not found. Repository contents:"
+            echo "Error: settings.gradle.kts not found."
             ls -la
             exit 1
           fi
